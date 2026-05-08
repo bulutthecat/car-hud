@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car HUD</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: black;
+            color: white;
+            font-family: monospace; /* Simple, non-stylized font */
+            width: 1920px;
+            height: 1080px;
+            display: flex;
+            justify-content: space-evenly;
+            align-items: center;
+            overflow: hidden;
+        }
+        .gauge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 4px solid white;
+            padding: 50px;
+            border-radius: 15px;
+            width: 350px;
+        }
+        .label {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+        }
+        .value-container {
+            display: flex;
+            align-items: baseline;
+        }
+        .value {
+            font-size: 8rem;
+            font-weight: bold;
+        }
+        .unit {
+            font-size: 3rem;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="gauge">
+        <div class="label">Throttle</div>
+        <div class="value-container">
+            <span class="value" id="throttle-val">0</span>
+            <span class="unit">%</span>
+        </div>
+    </div>
+
+    <div class="gauge">
+        <div class="label">Battery</div>
+        <div class="value-container">
+            <span class="value" id="battery-val">100</span>
+            <span class="unit">%</span>
+        </div>
+    </div>
+
+    <div class="gauge">
+        <div class="label">Range</div>
+        <div class="value-container">
+            <span class="value" id="range-val">300</span>
+            <span class="unit">km</span>
+        </div>
+    </div>
+
+    <script>
+        // Connect to the Node.js WebSocket server
+        const ws = new WebSocket(`ws://${window.location.host}`);
+
+        ws.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                
+                // Update DOM elements if the keys exist in the Python payload
+                if (data.throttle !== undefined) {
+                    document.getElementById('throttle-val').innerText = data.throttle;
+                }
+                if (data.battery !== undefined) {
+                    document.getElementById('battery-val').innerText = data.battery;
+                }
+                if (data.range !== undefined) {
+                    document.getElementById('range-val').innerText = data.range;
+                }
+            } catch (err) {
+                console.error("Error parsing HUD data:", err);
+            }
+        };
+
+        ws.onopen = () => console.log("HUD connected to data stream.");
+        ws.onclose = () => console.log("HUD disconnected.");
+    </script>
+</body>
+</html>
